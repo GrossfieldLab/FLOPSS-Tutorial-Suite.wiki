@@ -2,7 +2,7 @@ The FLOPSS pipeline starts with constructing the system in which you are studyin
 
 For the Coarse-Grained tutorial, we will be constructing a ternary lipid bilayer that we investigate, consisting of dipalmitoylphosphatidylcholine (DPPC), dilinoleylphosphatidylcholine (DIPC), and cholesterol (CHOL), at a molar ratio of 0.42:0.28:0.3.
 
-Feel free to check out [the previous studies on DPPC-DIPC-CHOL system](./Previous-studies-on-DPPC‐DIPC‐CHOL-system.md).
+Feel free to check out [[the previous studies on DPPC-DIPC-CHOL system|Previous-studies-on-DPPC‐DIPC‐CHOL-system]].
 
 We will be creating a small bilayer patch with 324 total lipids hydrated with water (with a lipid: real water ratio of 1:30).
 
