@@ -5,4 +5,5 @@ If you haven't already, please check out our [original manuscript](https://doi.o
 As shown here, we will go through the following FLOPSS steps.
 
 ![](https://github.com/GrossfieldLab/FLOPSS-Tutorial-Suite/wiki/Images/CG_DIPC/flopss_steps.jpg)
+
 1. [[System Construction|CG‐DIPC-System-Construction]]
