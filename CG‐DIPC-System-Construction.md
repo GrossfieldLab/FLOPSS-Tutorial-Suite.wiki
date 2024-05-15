@@ -2,6 +2,8 @@
 
 The FLOPSS pipeline starts with constructing the system in which you are studying the phase separation.
 
+This section assumes that you have installed packages such as [LOOS](https://github.com/GrossfieldLab/loos/blob/main/INSTALL.md), [VMD](https://www.ks.uiuc.edu/Development/Download/download.cgi?PackageName=VMD) and are familiar with the Molecular Dynamics engine [GROMACS](https://www.gromacs.org/). If not, please feel free to do so.
+
 ## 1. Model Selection
 
 For the Coarse-Grained tutorial, we will be constructing a ternary lipid bilayer that we investigate, consisting of dipalmitoylphosphatidylcholine (DPPC), dilinoleylphosphatidylcholine (DIPC), and cholesterol (CHOL), at a molar ratio of 0.42:0.28:0.3.
@@ -160,7 +162,7 @@ This zipped file consists of all the `.mdp` files required for energy minimizati
 equilibration and production runs. This constitutes our first replica system.
 
 
-Make sure to copy this into appropriate folder corresponding to the system replica, say `System-Construction/01/`. 
+Make sure to copy this into the appropriate folder corresponding to the system replica, say `System-Construction/01/`. 
 
 Start over to construct a new replica. For this tutorial, we will be using two replicates. Hence you might need to repeat this process at least twice.
 
@@ -192,9 +194,8 @@ respective `.top` files.
     <br>
 
 1.  <b>No Action Required</b> : If the system size is relatively large, and if you
-create a `.gro` file using gmx `editconf` module, the residue number will be screwed
-up creating fatal errors in the subsequent steps.<b> Hence for bigger systems, go with
-`.pdb`.</b> This is due to vmd/hex convention, residue numbers greater than 9999 becomes problematic.
+create a `.gro` file using gmx `editconf` module, the residue number not parsed right, can create fatal errors in the subsequent steps.<b> Hence for bigger systems, go with
+`.pdb`.</b> This is due to the vmd/hex convention, residue numbers greater than 9999 become problematic.
 
     <br>
 
@@ -275,17 +276,17 @@ this into bash. This has been done and can be found below converted to  SLURM jo
 
 
 4. <b>Optional</b>  : If you renamed any files, make sure you edit them in the job script
-(job script is basically same for every systems. Hence do remember to
-change `JOB_ID` once you copy them across the replca folders). 
+(The job script is the same for every system. Hence do remember to
+change `JOB_ID` once you copy them across the replica folders). 
 
     ```{Warning}
-    In the bash SLURM job script given above, I have renamed the default `.pdb` name
+    In the bash SLURM job script given above, We have renamed the default `.pdb` name
     to `system.pdb` and therefore will be different from the `README` version that you
-    get from CHARMM-GUI. This renaming was done to not screw up the original `.pdb`
-    by mistake while editing it.
+    get from CHARMM-GUI. This renaming was done to keep the original `.pdb`
+    as a backup.
     ```
 
-5. <b>Optional</b> : In the both `.mdp` files corresponding to energy
+5. <b>Optional</b> : In both `.mdp` files corresponding to energy
 minimization, increase the number of steps for minimization since system won't
 go below 10 KJ mol<sup>-1</sup> nm<sup>-1</sup> within 5000 steps. Here, I went
 with 20000 steps. If there's still no improvement, let the equilibration takes care of of it. 
@@ -295,43 +296,40 @@ with 20000 steps. If there's still no improvement, let the equilibration takes c
 
 
 6. <b>Action Required</b>: Go to
-`/PATH/TO/YOUR/UNZIPPED/FOLDER/gromacs/toppar/`. Change the `itp` files: Since
-we need most recent particle definition (found
+`/PATH/TO/YOUR/UNZIPPED/FOLDER/gromacs/toppar/`. Change the `itp` files: Sincewe need the most recent particle definition (found
 [here](http://cgmartini.nl/index.php/force-field-parameters/particle-definitions)) 
 and lipid force field parameters (found
 [here](http://cgmartini.nl/index.php/force-field-parameters/lipids)),
 download the most recent versions of these `.itp` files into this folder. 
-We need to download `.itp` files for DPPC, DIPC, DAPC, and CHOL and place them
-appropriately in `\toppar` folders of each test replica  systems.
-Remove any conflicting versions of force filed files that's given by CHARMM
+We need to download `.itp` files for DPPC, DIPC, and CHOL and place them
+appropriately in `\toppar` folders of each test replica system.
+Remove any conflicting versions of force field files that are given by CHARMM
 GUI after step 7. Now, go back to `/PATH/TO/YOUR/UNZIPPED/FOLDER/gromacs/` and change the
-relevant header lines in `.top` file to include the necessary `.itp` files and 
-remove the unncessary header lines.
+relevant header lines in `.top` file to include the necessary `.itp` files and remove the unnecessary header lines.
 
 
     ```{Warning}
     In our case, the following files were replaced with recent versions in
     `/toppar`;
 
-    martini_v2.2P.itp  <b>$\rightarrow$</b>  martini_v2.3P.itp
+    martini_v2.2P.itp  $\rightarrow$  martini_v2.3P.itp
 
-    martini_v2.0_lipids_all_201506.itp <b>$\rightarrow$</b>  martini_v2.0_CHOL_02.itp,
-    martini_v2.0_DPPC_01.itp, martini_v2.0_DIPC_01.itp, martini_v2.0_DAPC_02.itp
+    martini_v2.0_lipids_all_201506.itp $\rightarrow$  martini_v2.0_CHOL_02.itp,
+    martini_v2.0_DPPC_01.itp, martini_v2.0_DIPC_01.itp, martini_v2.0_DIPC_02.itp
 
     Similarly, the corresponding lines in `.top` file was updated
     ```
 
 7. <b>Action Required</b>: Note that the .mdp files created by
-   CHARMM-GUI from step 6.0 to 6.6 will likely to have some constraint
-   definitions in their very first line. Take a note of these definitions and
-   find out what it means from offcial GROMMACS manual. If some `define` option
-   is present in `.mdp` files except the  default ones such as `-DFLEXIBLE` or
+CHARMM-GUI from steps 6.0 to 6.6 will likely have some constraint
+   definitions in their very first line. Take note of these definitions and
+   find out what they mean from the official GROMMACS manual. If some `define` option
+   is present in `.mdp` files except the default ones such as `-DFLEXIBLE` or
    `-DPOSRES`, look for them in the `.itp` files that CHARMM-GUI gives you by
-   default and in the ones you replaced in the last step, It's higly likely
-   that you won't find some of the definitions to be in the current
+   default and in the ones you replaced in the last step, It's highly likely that you won't find some of the definitions to be in the current
    version. Now, `diff` the old and current `.itp` files to see relevant changes
    between them. If the changes are none or subtle, add the definitions from
-   old `.itp` files to new `.itp` files to avoid potential error. The key part here
+   old `.itp` files to new `.itp` files to avoid potential errors. The key part here
    is that <b> you have to know what these definitions are doing and how it's
    implemented in the .itp files.</b>
 
@@ -340,8 +338,8 @@ remove the unncessary header lines.
 
 
     In our case, there is no difference between the CHARMM-GUI lipid `.itp`
-    files and  the current versions of lipid files that we replaced. Therefore
-    I copied the definition, `BILAYER_LIPIDHEAD_FC` into the
+    files and the current versions of the lipid files that we replaced. Therefore
+    we simply copied the definition, `BILAYER_LIPIDHEAD_FC` into the
     current version of lipid `.itp` files, that we plan to use, from the old CHARMM-GUI
     default `.itp` files;
 
@@ -349,13 +347,13 @@ remove the unncessary header lines.
     <br>
 
 
-    The definition will look like as given below. In order to understand what this
+    The definition will look like this as given below. To understand what this
     syntax means and to implement it without errors, please refer [here](http://www.gromacs.org/Documentation_of_outdated_versions/How-tos/Position_Restraints). Most important takeaway is
     that "position restraint sections must be
     physically located in the `[ moleculetype ]` that is to be restrained in
     each lipid `.itp`file ( or within their corresponding sections in the `.top` file). You
     cannot have a global position restraints section in your `.top` file". This
-    makes sense as it allows us to position restrain each type seperately.
+    makes sense as it allows us to position and restrain each type separately.
 
     ```
     #ifdef BILAYER_LIPIDHEAD_FC
@@ -372,36 +370,26 @@ remove the unncessary header lines.
 
     A few more comments on this :
 
-    1. You might notice that atomic index column (the first one) corresponds to
+    1. You might notice that the atomic index column (the first one) corresponds to
        1 in CHOL and 2 in PCs. This implies the position restrain is applied to
          the very first bead for CHOL as described under `[ molecular type ]`
          while for the second bead for PCs.
 
-    2. At this point, you should start worry about how the hell GROMACS know
-       about where to do the for position restraining. If you are calm, this
-       is because you already know about reference file and -r flag in the
-       `grompp` module and know how it works, If not read a bit about them as
-       this is a non trivial thing to understand. Most imortant take away is
-       that when you restrain a bead corresponding to the atomic index you gave
-       in the definition, GROMACS look for the reference file and position
-       restrain to those coordinates. Say, if you want to position restrain to
-       the z plane as we have done it here, GROMACS looks at the z coordinate of the
-       first bead of CHOL in the -r file and restrain first bead to that point.
-       Thus, if you want a bilayer where the first bead of the CHOL to be
-       aligned in the z=0 plane. You have to replace the z coordinate of the
-       first bead of CHOL to 0 in the refernce file. Thus the reference file
-       can be really unphysical and this is the non trivial part. If you are
-       still confused, I will discuss about a toy system that I created to
-       understand how flat bottom restraint works later at some point where
-       I did a lot of unphysical restraining.
+    2. Please read more about the reference file and -r flag in the
+       `grompp` module and know how it works. The most important takeaway is that when you restrain a bead corresponding to the atomic index you gave
+       in the definition, GROMACS looks for the reference file and positions restrain to those coordinates. Say, if you want to position restrain to
+       the z plane as we have done here, GROMACS looks at the z coordinate of the
+       first bead of CHOL in the -r file and restrains the first bead to that point.
+       Thus, if you want a bilayer where the first bead of the CHOL is aligned in the z=0 plane. You have to replace the z coordinate of the
+       first bead of CHOL with 0 in the reference file. Thus the reference file
+       can be really unphysical and this is the non-trivial part.
 
-       In our case, here we want the lipids to be restrained to x-y plane with
+       In our case, here we want the lipids to be restrained to the x-y plane with
        respect to z coordinates in the starting structure. This way we make
-       sure that we have a intact bilayer that does not undulate during
-       equilibration but are free to move with in the bilayer.
+       sure that we have an intact bilayer that does not undulate during
+equilibration but is free to move within the bilayer.
 
-    3. You might have noticed that the field corresponding to force constant
-       component in z direction (fcz or k<sub>z</sub>) is not numerical but
+    3. You might have noticed that the field corresponding to the force constant component in the z direction (fcz or k<sub>z</sub>) is not numerical but
        some variable `BILAYER_LIPIDHEAD_FC`. This is for slowly relaxing the
        restrain over equilibration steps 6.2 to 6.6. You can notice this if you
        have looked at the first line of each equilibration `.mdp` files
@@ -411,17 +399,17 @@ remove the unncessary header lines.
 
 
 8. <b>No Action Required</b>  : You don't have to make sure that you have made
-the velocity generation, in `.mdp` files, random by pulgging in -1.
-Since CHARMM GUI do the random seed anyways.
-That's why when you unzip CHARMM GUI zip file, you have a different folder name for
-different replica systems. Random seed used for v generation is same as this
-number in folder name.
+the velocity generation, in `.mdp` files, random by plugging in -1.
+CHARMM GUI does the random seed anyway.
+That's why when you unzip the CHARMM GUI zip file, you have a different folder name for
+different replica systems. The random seed used for v generation is the same as this
+number in the folder name.
 
 
     <br>
 
 
-9. <b>Action Required</b>: You might need to add following extra lines to the `.mdp` files for the  equilibration and production stages (6.2..6.6, 7) :
+9. <b>Action Required</b>: You might need to add the following extra lines to the `.mdp` files for the  equilibration and production stages (6.2..6.6, 7) :
 
     ```
     ; OPTIONS FOR BONDS
@@ -431,22 +419,18 @@ number in folder name.
 
     This is based on the recommendation from this
     [article](https://arxiv.org/abs/2009.07767). Here they discuss how you get
-    artificial phase seperation if you don't use proper `mdp` settings. Thus,
-    we become conservative with short time step (20 fs), higher accuracy
-    lincs.
+artificial phase separation if you don't use proper `mdp` settings. Thus,
+    we become conservative with short time steps (20 fs), and higher accuracy lincs.
 
     Here's a tip, once you did this change for a set of `.mdp` files for one
-    replica, you can simply copy-paste them to other replicas. Since every equilibration `.mdp` are
-    similar to their respective counterpart across replicas and two test
-    systems, if you make one set of `step6.{2..6}* files`,
-    then you can copy them easily. This means only EM .mdps are different : This is becasue 
-    the random seeds are not similar(duh!)
+    replica, you can simply copy-paste them to other replicas. Since every equilibration `.mdp` is similar to its respective counterparts across replicas, if you make one set of `step6.{2..6}* files`,
+    then you can copy them easily. This means only EM .mdps are different: This is because the random seeds are not similar.
 
         
     <br>
 
 
-10. <b>Action Required</b>: We need to update the `step7_production.mdp` file a bit further. We need to make reporting time step to be 1 ns and total simulation time to be 100 ns.
+10. <b>Action Required</b>: We need to update the `step7_production.mdp` file a bit further. We need to make the reporting time step to be 1 ns and the total simulation time to be 100 ns.
     
     ```bash
     integrator               = md
@@ -466,30 +450,26 @@ number in folder name.
     <br>
 
 
-If you do not want to have full precision traj files with position, velocity
-and force info, then I would highly recommend to have `nstxout`, `nstvout`, `nstfout`
-to be zero. This prevents the `.trr` file from being created and saves a lot of space.
-This is evident when you move to production stage of simulation. In most cases,
+If you do not want to have full precision trajectory files with position, velocity
+and force info, then I would highly recommend having `nstxout`, `nstvout`, `nstfout` be zero. This prevents the `.trr` file from being created and saves a lot of space.
+This is evident when you move to the production stage of the simulation. In most cases,
 we need only `.xtc` file, which is the compressed version.
 
-Also make sure that you have the right temperature set inside `.mdp` files from
-step 6.0 to 7. In our case, it is 400K. You don't have to worry about it if you
+Also, make sure that you have the right temperature set inside `.mdp` files from steps 6.0 to 7. In our case, it is 400K. You don't have to worry about it if you
 mentioned the right temperature at the last stage in CHARMM-GUI bilayer
 preparation in the [last section](#step5), since this is automatically set up by
 CHARMM-GUI for you.
 
 Once these measures are taken, we can execute the job script. Thus, after energy
 minimization, and initial system equilibration, the system is made to run for 100 ns.  To mix
-the lipids thouroughly this is done at 400K. Later, at production stage we plan
-to  fork each replica into two sytems that run at 298K, 323K, 423K and 450K respectively.
-Thus we will have 4 replicas each running at 4 different temperature, each for
-2 lipid systems (DIPC/DAPC). Thus we have 4 x 4 x 2 = 32 systems running. 
+the lipids thoroughly this is done at 400K. Later, at the production stage, we plan to fork each replica into two systems that run at 298K, 323K, 423K and 450K respectively.
+Thus we will have 2 replicas each running at 4 different temperatures. 
 
 Note that we still have not entered the production stage yet. We need to
 visually verify that the bilayer system looks good at this stage. What we are
 looking for is undulations (bilayer wiggling a lot inside the box like a wave)
 since this is not good for our analysis where you need to define sensible reference
-points. You can use the follwing script to visualize the system.
+points. You can use the following script to visualize the system.
 
 
 <br>
@@ -530,9 +510,412 @@ bash visual.sh step7_production.tpr S7 step7_production.xtc
 
 # To view in VMD console
 vmd S7.psf fixed_S7.dcd
+```
+
+#### Membrane Restraining Protocol
+
+```{Warning}
+You may skip this session if you did not find any membrane undulation and the
+bilayer seemed to be intact since the system was small.
+```
+
+A typical undulated system would look as follows:
+
+![Undulation Image 1](./Images/CG_DIPC/undulatedMembrane.png)
+
+This is a known behavior in large lipid bilayer systems with large box vectors. Some examples are
+given below and a breif discussion about how they dampen it:
+
+![Lin, X. and Gorfe,A. A. (2019)](./Images/CG_DIPC/DAPCundulation.png) ![Ingolfsson H.I et
+  al(2014)](./Images/CG_DIPC/PMundulation.png)
+
+<i><center> Figure (a) Lin, X. and Gorfe,A. A. (2019), (b) Ingolfsson H.I et
+  al(2014) </center></i>
 
 
+```{Note}
+   
+"One glycerol bead ofeach lipid was position-restrained in the z direction
+with a weak (300 kJ mol-1 nm-2) quadratic potential. This strategy, also
+successfully applied to more complex membranes (Ingólfsson et al., 2014),
+allows the use of a box size of smaller height without the risk of direct
+interaction between peptides and lipids ofadjacent periodic images in z. In
+a reference simulation, we used as an alternative a flat-bottomed potential
+restraint of 1000 kJ mol−1 nm−2, confining glycerol moieties to a xy slab of
+defined (4 nm) vertical thickness. This potential, available since GROMACS
+version 5.0, is harmonic at the slab edges but zero throughout. It therefore
+only acts on particles leaving the slab region, allowing the headgroups to
+move freely toward the bilayer core and even flip-flop"
+
+$\rightarrow$ Su, J. et al. (2020) ‘Localization Preference of Antimicrobial Peptides on
+Liquid-Disordered Membrane Domains’, 8(May), pp. 1–11
+
+"We prevented membrane undulation by adding a small position restraint
+(k = 2 kJ mol−1 nm−1) along the z-axis on one glycerol bead of each DPPC
+and DAPC molecule in one leaflet; this restraint has little effect on
+other membrane properties, as shown by Ingólfsson et al."
+
+$\rightarrow$ Lin, X. and Gorfe, A. A. (2019) ‘Understanding Membrane Domain-Partitioning
+Thermodynamics of Transmembrane Domains with Potential of Mean Force
+Calculations’, Journal of Physical Chemistry B, 123(5), pp. 1009–1016.
+
+"In all simulations large-scale bilayer undulations were limited using weak
+Z-direction position restraint on some of the lipids in the outer leaflet,
+mimicking the effect of a cytoskeleton network underpinning real plasma
+membranes. We verified that these constraints did not influence our
+results"
+
+$\rightarrow$ Ingólfsson, H. I. et al. (2014) ‘Lipid organization of the plasma membrane’,
+Journal of the American Chemical Society, 136(41), pp. 14554–14559
+```
+
+Now we have two options to restrain the membrane:
+
++ Position restrain a certain bead of each lipid
++ Apply a flat bottom restrain on the membrane
+
+To get a detailed explanation of how each gets implemented in the GROMACS engine,
+refer
+[here](http://manual.gromacs.org/documentation/current/reference-manual/functions/restraints.html)
+
+Since our overall objective of this tutorial is to estimate the free energy of the phase separation, we want the least invasive restraint mentioned here. As
+position restraining will be directly constraining lipids in the z direction and
+there will be z displacements upon phase separation, constraining z coordinate absolutely could affect whether the phase separation happens and how favorable
+it is. Thus we plan to use a flat bottom restraint, where the bilayer is free to
+move in an x-y slab of a defined z thickness. Quoting Su, J et al (2020)
+<i>"This potential, available since GROMACS version 5.0, is harmonic at the slab
+edges but zero throughout. It therefore acts on particles leaving the slab region,
+allowing the headgroups to move freely toward the bilayer core and even flip-flop"</i>
+
+Note that, the restrain is implemented based on the coordinate(s), in the reference file, of the particular bead defined by the atomic index in the
+`DEFINITION` in `.itp` or `.top` file. 
+
+11. <b>Action Required</b>: Modify the last 100 ns NPT run by adding the following line to the top of `step7_production.mdp` file,
+
+    ```bash
+    define                   = -DF23POSRES_1000
+    ```
 
 
+    <br>
 
 
+    This tells GROMACS that, there's a particular definition to be invoked for this
+    run and have to look in either `.top` or `.itp` files for this definition.
+    This definition will be the one that implements flat-bottom restraint.
+
+
+    <br>
+
+
+12. <b>Action Required</b>: Modify the `.itp` files to add the parameters for
+    the flat bottom restrain potential well. We are restraining only DPPC &
+    DIPC/DAPC and not CHOL. We are confining PO4 beads to a xy slab of a
+    defined vertical thickness, with force constant = 1000 KJ
+    mol<sup>-1</sup> nm<sup>-2</sup>.
+
+
+    <br>
+
+    For the DPPC-DIPC-CHOL system, we add the following lines to both DPPC and DIPC
+    `.itp` files inside `toppar` dir. In our case, `toppar/martini_v2.0_DPPC_01.itp` and 
+    `toppar/martini_v2.0_DIPC_01.itp`.
+
+    ```bash
+    #ifdef F23POSRES_1000
+        [position_restraints]
+        ; i funct g r(nm) k (kJ/mol/nm)
+        2 2 5 2.3125 1000
+    #endif
+    ```
+
+
+    <br>
+
+    Like what we did in 7<sup>th</sup> step, position restraint sections must be
+    physically located in the `[ moleculetype ]` that is to be restrained in
+    each lipid `.itp`file ( or within their corresponding sections in the `.top` file).
+    You cannot have a global position restraints section in your `.top` file.
+
+
+    <br>
+
+
+    If you are wondering what these extra lines even mean, here's a short
+    description of the parameters mentioned above,
+
+    ```
+    i (atomic index)            = 2 (PO4, second bead inside the  ordered list of beads under [moleculetype]
+    func (function type)        = 2 ( 2 means flat bottom restrain, 1 means regular position restrain)
+    g (FB potential geometry)   = 5 (The particle is confined in a layer, whose normal is parallel to z-axis.
+    r (radius of FB well)       = 2.3125 (Should be in nm. Also note that 2r = thickness of the xy slab) 
+    k (force constant)          = 1000 (Force constant determines the steepness of FB well. Should be in KJ/mol/nm)
+    ```
+
+
+    <br>
+
+   If you are wondering how we chose these parameters, please refer to the supplementary section of [our original FLOPSS article](https://doi.org/10.1016/j.bpj.2023.09.012). 
+
+
+    <br>
+
+
+13. <b>Action Required</b>: Modify the reference file if required. It should be
+    noted that when we define FB restraints such that it creates an xy slab,
+    the radius of FB well ( r ) has its center at the z coordinate of the bead with
+    given atomic index. But this z coordinate is taken from the reference file
+    which is given as an input file into gmx module `grompp` under the flag
+    `-r`. If you have a small system that does not undulate much so that lipids do not deviate much from the starting configuration, you can use the starting
+    structure as the reference file. This is the reason we first run an unrestrained membrane simulation - to get a feel of the undulation we are
+    dealing with. If this is the case, you can use the job script that
+    we used earlier in Action #3.
+
+
+    <br>
+
+
+    If this is not the case, you have a large system that wiggles too much and
+    worst case scenario you have reimaging issues as well while visualizing it.
+    The solution is to make use of LOOS and recenter the system to the membrane center, so that we can make the reference z coodinate = z coordinate of the centroid of the new system (which is ~ 0 because you just recentered it). Now
+    we know where the membrane center is and that's where we ideally want FB
+    well center.
+
+
+    <br>
+
+
+    One key thing : Recall that, in the lines we added to `.itp`
+    files, there's only a single row of parameters to implement FB potential that acts on an atomic index (2 = PO4). This does not
+    mean that it only acts on a single (PO4) bead. FB
+    potential acts on every bead with a given atomic index (i.e., all the PO4
+    beads in our case, not just one PO4). Thus, if you want to make PO4 beads
+    of all the lipids to be confined in a xy planar slab centered at 0, you have to make
+    the z coordinate of all the PO4 in the reference file to be zero.
+    `refmaker.py` given below does that
+    for you. This is hardcoded for xy slabs. If you want a different geometry,
+    you can modify this script. All you have to do is to run the modified
+version of the earlier job script given below and make sure that the job script
+    and the `refmaker.py` are in the same dir as the `.mdp` files.
+
+
+    <br>
+
+
+    <details>
+    <summary><span style="color:red"><b>EM_EQnvt_EQnpt.sh</b></span></summary>
+
+    ```bash
+    #! /bin/bash
+    #SBATCH -p gpu --gres=gpu:1 
+    #SBATCH -t 48:00:00
+    #SBATCH -N 1
+    #SBATCH -c 8
+    #SBATCH -J 1_0_DIPC
+    #SBATCH -o 1_0_DIPC.out
+    #SBATCH -e 1_0_DIPC.err
+
+    source ~/.login_init.sh
+    source activate loos
+    module load gromacs/2020.3/b2
+
+    # Minimization
+    export $GMX_MAXCONSTRWARN=-1
+    # step6.0 - soft-core minimization
+    gmx grompp -f step6.0_minimization.mdp -o step6.0_minimization.tpr -c system.pdb -r system.pdb -p system.top -n index.ndx
+    gmx mdrun -nt 8 -deffnm step6.0_minimization
+
+    # step6.1
+    gmx grompp -f step6.1_minimization.mdp -o step6.1_minimization.tpr -c step6.0_minimization.gro -r system.pdb -p system.top -n index.ndx
+    gmx mdrun -nt 8 -deffnm step6.1_minimization
+
+    unset GMX_MAXCONSTRWARN
+
+    # Equilibration
+    cnt=2
+    cntmax=6
+
+    while ((${cnt} <= ${cntmax}))
+    do
+        pcnt=$((cnt-1))
+        if (($cnt == 2))
+        then
+            gmx grompp -f step6.${cnt}_equilibration.mdp -o step6.${cnt}_equilibration.tpr -c step6.${pcnt}_minimization.gro -r system.pdb -p system.top -n index.ndx
+        else
+            gmx grompp -f step6.${cnt}_equilibration.mdp -o step6.${cnt}_equilibration.tpr -c step6.${pcnt}_equilibration.gro -r system.pdb -p system.top -n index.ndx
+        fi
+        gmx mdrun -nt 8 -deffnm step6.${cnt}_equilibration
+        cnt=$((cnt+1))
+    done
+
+    ############################################################
+    #                 RESTRAINING THE BILAYER                  #
+    ############################################################
+
+
+    ## Creating a psf and pdb file for loos to work with : EQ.pdb, EQ.psf
+    gmx dump -s  step6.6_equilibration.tpr | gmxdump2pdb.pl --constraints --vsites EQ
+
+    ## Centering the system to center of bilayer 
+    subsetter -C 'resname =~ "PC" || resname == "CHOL"' --reimage=zealous system_centered EQ.psf step6.6_equilibration.xtc
+
+    ## Creating reference pdb from the centered pdb
+    python3 refmaker.py system_centered.pdb "PO4" ref_system_centered.pdb
+
+    #############################################################
+
+    # Production
+    gmx grompp -f step7_production.mdp -o step7_production.tpr -c step6.6_equilibration.gro -r ref_system_centered.pdb -p system.top -n index.ndx
+    gmx mdrun -nt 8 -deffnm step7_production -cpt 60
+    ```
+    </details>
+
+    <details>
+    <summary><span style="color:red"><b>refmaker.py</b></span></summary>
+
+    ```python
+    #!/usr/bin/env python3
+    """
+    15/10/2020
+    refmaker.py
+
+    Description:
+        Replaces the coordinates of the bead selection with the centroid of input pdb. The new pdb can be used as the
+        reference file (-r flag in gmx grompp module) for flat bottom restraint implementation.
+
+    Usage:
+        python3 refmaker.py <.pdb file> <str-name of the bead corresponding to i in .itp definition> output
+
+    Example:
+        python3 refmaker.py system_centered.pdb "PO4" ref_system_centered.pdb
+    """
+
+    import sys
+    import loos
+
+    # Creating a LOOS AtomicGroup with pdb
+    model = loos.createSystem(sys.argv[1])
+
+    # Find the centroid of the system
+    ref = model.centroid()
+
+    # Replace only the z coord of bead with centroid z 
+    for i in range(len(model)):
+        if model[i].name() == str(sys.argv[2]):
+            update = model[i].coords()
+            update.set(update[0],update[1],ref[2])
+            model[i].coords(update)
+
+    pdbFile = loos.PDB.fromAtomicGroup(model)
+    outFile = open(str(sys.argv[3]),"w")
+    outFile.write(str(pdbFile))
+    outFile.close()
+    ```
+
+    </details>
+
+
+#### Production
+
+We use a SLURM cycler script to efficiently schedule our production runs. This cycler
+is an adaptation of Leslie's NAMD version found in the directory
+`Templates/Cycler/cycle`. Go through the `README` file for Cycler carefully before using it.
+An example scenario to test this cycler can be found `Templates/Cycler_Example/`. 
+
+
+Also, note that the cycler demands renaming of certain files (`.cpt` and `.gro` files from the last equilibration step (6.6), and `.mdp` file) in a specific way. 
+
+
+`.mdp` file for production run should be modified such that it is compatible with the cycler. Also, here we need separate `.mdp` files for 
+298K, 323K, 423K, and 450K. Sample `.mdp` files can be found
+`Templates/MDP_templates/`.
+
+Separating pre- and post-production files
+into different folders is highly recommended. 
+A  script can be used to
+automate this task to be executed from
+`/PATH/TO/YOUR/UNZIPPED/FOLDER/gromacs/`. Given below is a script that can do
+it for you. This is convenient if you have multiple replicates and systems. 
+<b>CAUTION!</b> This is suggested template and your file tree might be different and therefore might do things that are irreversible.
+Go through this script and understand what it does to your files before executing 
+it. Note that the given script here is for the DIPC system and has to be replaced
+accordingly for the DIPC system.
+
+<details>
+<summary><span style="color:red"><b>copy_script.sh </b></span></summary>
+
+```python3
+    #############################################
+    #  Usage:                                   #
+    #       bash copy_script.sh #REPLICANUMBER# #
+    #############################################
+
+    mkdir -p EM_Equilibration
+    mv * EM_Equilibration/
+    cd EM_Equilibration
+    mkdir -p ../Production/{298K,323K,450K}
+
+    cp /scratch/aporutho/LipidPhase/Simulation/Templates/Production/298K/step7_production.mdp ../Production/298K/
+    cp /scratch/aporutho/LipidPhase/Simulation/Templates/Production/323K/step7_production.mdp ../Production/323K/
+    cp /scratch/aporutho/LipidPhase/Simulation/Templates/Production/450K/step7_production.mdp ../Production/450K/
+    cp step7_production.cpt ../Production/298K/
+    cp step7_production.cpt ../Production/323K/
+    cp step7_production.cpt ../Production/450K/
+    cp step7_production.gro ../Production/298K/
+    cp step7_production.gro ../Production/323K/
+    cp step7_production.gro ../Production/450K/
+    cp system.top ../Production/450K/
+    cp system.top ../Production/323K/
+    cp system.top ../Production/298K/
+    cp index.ndx ../Production/298K/
+    cp index.ndx ../Production/323K/
+    cp index.ndx ../Production/450K/
+    cp -r toppar/ ../Production/450K/
+    cp -r toppar/ ../Production/323K/
+    cp -r toppar/ ../Production/298K/
+    cp ref_system_centered.pdb ../Production/450K/
+    cp ref_system_centered.pdb ../Production/323K/
+    cp ref_system_centered.pdb ../Production/298K/
+
+    cd ../Production/298K/
+    mv step7_production.cpt $1"DIPC_0.cpt"
+    mv step7_production.mdp $1"DIPC.mdp"
+    mv step7_production.gro $1"DIPC.gro"
+
+    cp /scratch/aporutho/LipidPhase/Simulation/Templates/Cycler/cycle* .
+
+    cd ../323K/
+    mv step7_production.cpt $1"DIPC_0.cpt"
+    mv step7_production.mdp $1"DIPC.mdp"
+    mv step7_production.gro $1"DIPC.gro"
+
+    cp /scratch/aporutho/LipidPhase/Simulation/Templates/Cycler/cycle* .
+
+    cd ../450K/
+    mv step7_production.cpt $1"DIPC_0.cpt"
+    mv step7_production.mdp $1"DIPC.mdp"
+    mv step7_production.gro $1"DIPC.gro"
+
+```
+
+</details>
+
+<br>
+
+Example usage for replica 1 : (To be executed from your simulation dir for
+replica 1)
+
+```bash
+bash copy_script.sh 1
+```
+
+This would result in 2 new dir named EM_Equilibration and Production in your
+sim dir. All the files necessary for starting the production run for each Temperature are ready inside `Production/` dir. In order to run the cycler and
+therefore to start the production NPT run, `cd` into the respective
+temperature dir inside the `Production/` dir and execute the following:
+
+```bash
+./cycle 1DIPC-1
+
+```
+</p>
